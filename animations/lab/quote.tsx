@@ -157,6 +157,5 @@ export const quote = defineAnimation({
   name: 'Quote first',
   group: 'Lab',
   timeline: quoteTimeline,
-  hold: 5,
   Component: QuoteCard,
 });

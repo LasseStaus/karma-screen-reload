@@ -6,7 +6,6 @@ import type { KarmaNominee } from '@/types';
 import { motion } from 'motion/react';
 
 const PER_WORD = 0.08;
-const HOLD = 5;
 const VOTES_BOX = { width: 920, height: 680 };
 
 const kenBurnsTimeline = (nominee: KarmaNominee) =>
@@ -37,7 +36,7 @@ function KenBurnsCard({ nominee, timeline: tl }: SlideProps<Keys>) {
           className="h-full w-full object-cover"
           initial={{ scale: 1.18, x: 30 }}
           animate={{ scale: 1, x: 0 }}
-          transition={{ duration: tl.end + HOLD, ease: 'linear' }}
+          transition={{ duration: tl.duration, ease: 'linear' }}
         />
         <div className="absolute inset-0 bg-gradient-to-b from-transparent from-40% to-black" />
       </motion.div>
@@ -99,6 +98,5 @@ export const kenBurns = defineAnimation({
   name: 'Ken Burns',
   group: 'Lab',
   timeline: kenBurnsTimeline,
-  hold: HOLD,
   Component: KenBurnsCard,
 });

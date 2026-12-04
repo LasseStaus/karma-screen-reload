@@ -3,20 +3,37 @@
 import { easings } from '@/lib/motion';
 import { cn } from '@/lib/utils';
 import { motion } from 'motion/react';
-import type { ReactNode } from 'react';
+import type { CSSProperties, ReactNode } from 'react';
+
+const TONES = {
+  yellow: 'bg-reload-primary text-black',
+  green: 'bg-[#1f6b45] text-reload-secondary',
+  red: 'bg-[#c62a22] text-reload-secondary',
+};
 
 type Props = {
+  tone?: keyof typeof TONES;
   children: ReactNode;
   delay: number;
   duration?: number;
   exitDuration?: number;
   className?: string;
+  style?: CSSProperties;
 };
 
-export function Tag({ children, delay, duration = 0.5, exitDuration = 0.35, className }: Props) {
+export function Tag({
+  children,
+  delay,
+  duration = 0.5,
+  exitDuration = 0.35,
+  tone,
+  className,
+  style,
+}: Props) {
   return (
     <motion.div
-      className={cn('inline-block whitespace-nowrap', className)}
+      className={cn('inline-block whitespace-nowrap', tone && TONES[tone], className)}
+      style={style}
       initial={{ clipPath: 'inset(0% 100% 0% 0%)' }}
       animate={{
         clipPath: 'inset(0% 0% 0% 0%)',

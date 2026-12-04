@@ -23,13 +23,13 @@ En animation består af:
 
 - `Component` – får `nominee` og en beregnet `timeline`
 - `timeline(nominee)` – navngivne trin bygget med `timeline()` fra `lib/motion.ts`
-- `hold` – sekunder slidet står stille efter sidste trin
 
 Eksperimenter ligger i `animations/lab/` (én fil per card) og vises under "Lab" i forhåndsvisningens
 dropdown. Når en af dem skal i prod, flyttes den til sin egen mappe og sættes som
 `DEFAULT_ANIMATION_ID`.
 
-Slidet skifter efter `timeline.end + hold`, så varigheden følger animationen automatisk.
+Alle slides står i `SLIDE_SECONDS` (12 s, `lib/motion.ts`). Er animationen så lang, at der er under
+`MIN_HOLD` (4 s) tilbage til at læse, forlænges slidet til `timeline.end + MIN_HOLD`.
 
 ### Timeline
 

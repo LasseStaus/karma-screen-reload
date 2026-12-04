@@ -131,6 +131,5 @@ export const polaroidStack = defineAnimation({
   name: 'Polaroid-stak',
   group: 'Lab · Polaroid',
   timeline: stackTimeline,
-  hold: 5,
   Component: PolaroidStackCard,
 });

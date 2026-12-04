@@ -122,6 +122,5 @@ export const notes = defineAnimation({
   name: 'Sticky notes',
   group: 'Lab · Polaroid',
   timeline: notesTimeline,
-  hold: 5,
   Component: NotesCard,
 });

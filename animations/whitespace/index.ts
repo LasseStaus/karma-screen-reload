@@ -6,6 +6,5 @@ export const whitespace = defineAnimation({
   id: 'whitespace',
   name: 'Whitespace',
   timeline: whitespaceTimeline,
-  hold: 6,
   Component: WhiteSpaceCard,
 });

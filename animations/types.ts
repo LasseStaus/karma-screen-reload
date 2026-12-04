@@ -12,7 +12,6 @@ export type KarmaAnimation<K extends string = string> = {
   name: string;
   group?: string;
   timeline: (nominee: KarmaNominee) => Timeline<K>;
-  hold: number;
   Component: ComponentType<SlideProps<K>>;
   Scene?: ComponentType<{ children: ReactNode }>;
 };

@@ -1,19 +1,20 @@
-import { colors, snowScene, Swing } from '@/animations/christmas/shared';
 import {
-  fitFontSize,
-  GLYPH_WIDTH,
-  liftOut,
-  Polaroid,
-  revealDuration,
-  RevealText,
-} from '@/animations/lab/shared';
+  colors,
+  giftTagFontSize,
+  GiftTags,
+  giftTagsDuration,
+  snowScene,
+  Swing,
+} from '@/animations/christmas/shared';
+import { FONT, SCRIPT_SCALE, tagStyle, useJulTheme } from '@/animations/christmas/theme';
+import { GLYPH_WIDTH, liftOut, Polaroid } from '@/animations/lab/shared';
 import { Tag } from '@/animations/shared/Tag';
 import { defineAnimation, type SlideProps } from '@/animations/types';
 import { easings, springs, timeline } from '@/lib/motion';
+import { cn } from '@/lib/utils';
 import type { KarmaNominee } from '@/types';
 import { motion } from 'motion/react';
 
-const PER_WORD = 0.08;
 const TEXT_EXIT = 0.5;
 const CARD = 700;
 const TEXT_BOX = { width: 936, height: 560 };
@@ -22,22 +23,22 @@ const julekortTimeline = (nominee: KarmaNominee) =>
   timeline({
     card: { duration: 0.9 },
     tag: { at: '-0.2', duration: 0.5 },
-    text: { at: '-0.1', duration: revealDuration(nominee.votes, PER_WORD) },
+    text: { at: '-0.1', duration: giftTagsDuration(nominee.votes.length) },
   });
 
 type Keys = keyof ReturnType<typeof julekortTimeline>['steps'];
 
 function JulekortCard({ nominee, timeline: tl }: SlideProps<Keys>) {
-  const textSize = fitFontSize(nominee.votes, TEXT_BOX, {
-    max: 150,
-    min: 30,
-    glyph: GLYPH_WIDTH.serif,
-    lineHeight: 1.15,
-    gap: 28,
-  });
+  const t = useJulTheme();
+  const textSize = giftTagFontSize(
+    nominee.votes,
+    TEXT_BOX,
+    64,
+    t ? GLYPH_WIDTH.grotesk : GLYPH_WIDTH.serif,
+  );
 
   return (
-    <div className="relative h-full text-reload-secondary">
+    <div className={cn('relative h-full', !t && 'text-reload-secondary')}>
       <motion.div
         className="absolute left-1/2 top-0"
         style={{ marginLeft: -CARD / 2, width: CARD }}
@@ -46,17 +47,26 @@ function JulekortCard({ nominee, timeline: tl }: SlideProps<Keys>) {
         exit={liftOut({ delay: TEXT_EXIT * 0.6, distance: 1400 })}
         transition={tl.transition('card', springs.soft)}
       >
-        <Swing degrees={1.2} duration={4.5}>
-          <div className="mx-auto h-[190px] w-[4px] bg-[rgba(253,249,240,0.7)]" />
+        <Swing degrees={3} duration={4.5}>
+          <div
+            className="mx-auto h-[190px] w-[4px] bg-[rgba(253,249,240,0.7)]"
+            style={t ? { background: t.ink, opacity: 0.7 } : undefined}
+          />
           <div className="relative">
             <div className="absolute -top-[34px] left-1/2 z-10 h-[70px] w-[30px] -translate-x-1/2 rounded-[4px] bg-[#c9a36b]" />
             <Polaroid
               src={nominee.avatar_url}
               alt={nominee.full_name}
               width={CARD}
-              caption={nominee.full_name}
+              caption={
+                t ? (
+                  <span style={{ fontSize: `${SCRIPT_SCALE}em` }}>{nominee.full_name}</span>
+                ) : (
+                  nominee.full_name
+                )
+              }
               className="rotate-[-1.5deg]"
-              captionClassName="font-serif"
+              captionClassName={t ? FONT.name : 'font-serif'}
             />
           </div>
         </Swing>
@@ -69,17 +79,21 @@ function JulekortCard({ nominee, timeline: tl }: SlideProps<Keys>) {
         <Tag
           delay={tl.steps.tag.start}
           duration={tl.steps.tag.duration}
-          className="rounded-[12px] bg-reload-primary px-[24px] py-[10px] font-mono text-[28px] uppercase text-black"
+          tone={t ? undefined : 'green'}
+          style={tagStyle(t)}
+          className={cn(
+            'rounded-[12px] px-[24px] py-[10px] text-[28px] uppercase',
+            t ? FONT.label : 'font-mono',
+          )}
         >
           {nominee.title} · uge {nominee.week}
         </Tag>
-        <div className="flex w-full flex-1 items-center">
-          <RevealText
+        <div className="flex w-full flex-1 items-center justify-center">
+          <GiftTags
             texts={nominee.votes}
             start={tl.steps.text.start}
-            perWord={PER_WORD}
-            className="w-full space-y-[28px] text-center font-serif leading-[1.15]"
-            style={{ fontSize: textSize }}
+            fontSize={textSize}
+            align="center"
           />
         </div>
       </motion.div>
@@ -92,7 +106,6 @@ export const julekort = defineAnimation({
   name: 'Julekort',
   group: 'Jul',
   timeline: julekortTimeline,
-  hold: 5,
   Component: JulekortCard,
   Scene: snowScene(colors.green, { lights: true }),
 });
