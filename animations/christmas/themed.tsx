@@ -177,6 +177,7 @@ export function themed(
   return {
     ...animation,
     id: `${animation.id}-${theme.id}`,
+    name: `${animation.name} · ${theme.group.replace('Jul · ', '')}`,
     group: theme.group,
     Component: ThemedCard,
     Scene: julScene(theme, options),
