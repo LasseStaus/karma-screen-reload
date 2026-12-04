@@ -1,8 +1,10 @@
 import { colors, snowScene } from '@/animations/christmas/shared';
+import { FONT, SCRIPT_SCALE, tagStyle, useJulTheme } from '@/animations/christmas/theme';
 import { fitFontSize, revealDuration, RevealText } from '@/animations/lab/shared';
 import { Tag } from '@/animations/shared/Tag';
 import { defineAnimation, type SlideProps } from '@/animations/types';
 import { easings, springs, timeline } from '@/lib/motion';
+import { cn } from '@/lib/utils';
 import type { KarmaNominee } from '@/types';
 import { motion } from 'motion/react';
 
@@ -24,14 +26,24 @@ const kalenderTimeline = (nominee: KarmaNominee) =>
 type Keys = keyof ReturnType<typeof kalenderTimeline>['steps'];
 
 function KalenderCard({ nominee, timeline: tl }: SlideProps<Keys>) {
-  const fontSize = fitFontSize(nominee.votes, VOTES_BOX, { max: 84, min: 30, gap: 24 });
+  const t = useJulTheme();
+  const fontSize = fitFontSize(
+    nominee.votes,
+    t ? { ...VOTES_BOX, height: VOTES_BOX.height - 40 } : VOTES_BOX,
+    { max: 84, min: 30, gap: 24 },
+  );
   const textExit = { opacity: 0, y: -24, transition: { duration: TEXT_EXIT, ease: easings.inOut } };
 
   return (
-    <div className="relative h-full text-reload-secondary">
+    <div className={cn('relative h-full', !t && 'text-reload-secondary')}>
       <motion.div
         className="absolute left-1/2 top-[230px] border-[16px] border-reload-secondary"
-        style={{ marginLeft: -DOOR / 2 - 16, width: DOOR + 32, height: DOOR + 32 }}
+        style={{
+          marginLeft: -DOOR / 2 - 16,
+          width: DOOR + 32,
+          height: DOOR + 32,
+          ...(t && { borderColor: t.ink }),
+        }}
         initial={{ opacity: 0, scale: 0.9 }}
         animate={{ opacity: 1, scale: 1 }}
         exit={{
@@ -65,18 +77,34 @@ function KalenderCard({ nominee, timeline: tl }: SlideProps<Keys>) {
           >
             <div
               className="absolute inset-0 flex flex-col items-center justify-center [backface-visibility:hidden]"
-              style={{ background: colors.red }}
+              style={{
+                background: t?.primary ?? colors.red,
+                ...(t && { color: t.primaryInk }),
+              }}
             >
-              <div className="absolute inset-[28px] border-[3px] border-dashed border-reload-secondary/60" />
-              <span className="font-mono text-[40px] uppercase tracking-[0.3em]">Uge</span>
+              <div
+                className="absolute inset-[28px] border-[3px] border-dashed border-reload-secondary/60"
+                style={t ? { borderColor: t.primaryInk, opacity: 0.5 } : undefined}
+              />
+              <span
+                className={cn(
+                  'text-[40px] uppercase tracking-[0.3em]',
+                  t ? 'font-grotesk font-bold' : 'font-mono',
+                )}
+              >
+                Uge
+              </span>
               <span className="font-grotesk text-[340px] font-bold leading-none">
                 {nominee.week}
               </span>
-              <div className="absolute right-[56px] top-1/2 h-[36px] w-[36px] -translate-y-1/2 rounded-full bg-reload-primary" />
+              <div
+                className="absolute right-[56px] top-1/2 h-[36px] w-[36px] -translate-y-1/2 rounded-full bg-reload-primary"
+                style={t ? { background: t.primaryInk } : undefined}
+              />
             </div>
             <div
               className="absolute inset-0 [backface-visibility:hidden] [transform:rotateY(180deg)]"
-              style={{ background: '#6e1512' }}
+              style={{ background: t?.primaryDark ?? '#6e1512' }}
             />
           </motion.div>
         </div>
@@ -89,12 +117,18 @@ function KalenderCard({ nominee, timeline: tl }: SlideProps<Keys>) {
         <Tag
           delay={tl.steps.tag.start}
           duration={tl.steps.tag.duration}
-          className="self-start rounded-[12px] bg-reload-primary px-[24px] py-[10px] font-mono text-[28px] uppercase text-black"
+          tone={t ? undefined : 'green'}
+          style={tagStyle(t)}
+          className={cn(
+            'self-start rounded-[12px] px-[24px] py-[10px] text-[28px] uppercase',
+            t ? FONT.label : 'font-mono',
+          )}
         >
           {nominee.title}
         </Tag>
         <motion.h1
-          className="mt-[20px] font-grotesk text-[64px] font-bold leading-[1.1]"
+          className={cn('mt-[20px] leading-[1.1]', t ? FONT.name : 'font-grotesk font-bold')}
+          style={{ fontSize: t ? 64 * SCRIPT_SCALE : 64 }}
           initial={{ opacity: 0, x: -30 }}
           animate={{ opacity: 1, x: 0 }}
           transition={tl.transition('name')}
@@ -121,7 +155,6 @@ export const kalender = defineAnimation({
   name: 'Kalenderlåge',
   group: 'Jul',
   timeline: kalenderTimeline,
-  hold: 5,
   Component: KalenderCard,
   Scene: snowScene(colors.night, { lights: true }),
 });

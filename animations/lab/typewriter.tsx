@@ -119,6 +119,5 @@ export const typewriter = defineAnimation({
   name: 'Typewriter',
   group: 'Lab',
   timeline: typewriterTimeline,
-  hold: 5,
   Component: TypewriterCard,
 });

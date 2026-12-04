@@ -36,6 +36,13 @@ const fraunces = localFont({
   display: 'swap',
 });
 
+const imperialScript = localFont({
+  src: '../public/assets/fonts/ImperialScript-Regular.ttf',
+  weight: '400',
+  variable: '--font-imperial-script',
+  display: 'swap',
+});
+
 export const metadata: Metadata = {
   title: 'Karma',
   description: 'Karma-skærmen i loungen',
@@ -45,7 +52,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html
       lang="en"
-      className={`${spaceMono.variable} ${spaceGrotesk.variable} ${caveat.variable} ${fraunces.variable}`}
+      className={`${spaceMono.variable} ${spaceGrotesk.variable} ${caveat.variable} ${fraunces.variable} ${imperialScript.variable}`}
     >
       <body>{children}</body>
     </html>

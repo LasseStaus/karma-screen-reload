@@ -16,7 +16,6 @@ const WORD_STAGGER = 0.07;
 const HIGHLIGHT_STAGGER = 0.035;
 const VOTE_STAGGER = 0.12;
 const PHOTO = 580;
-const HOLD = 5;
 
 const quotePortraitTimeline = (nominee: KarmaNominee) => {
   const count = quoteWords(nominee.votes[0] ?? '').length;
@@ -92,7 +91,7 @@ function QuotePortraitCard({ nominee, timeline: tl }: SlideProps<Keys>) {
             <SlowZoom
               src={nominee.avatar_url}
               alt={nominee.full_name}
-              duration={tl.end + HOLD}
+              duration={tl.duration}
               from={1.15}
               drift={0}
             />
@@ -151,6 +150,5 @@ export const quotePortrait = defineAnimation({
   name: 'Quote · portræt',
   group: 'Lab',
   timeline: quotePortraitTimeline,
-  hold: HOLD,
   Component: QuotePortraitCard,
 });

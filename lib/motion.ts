@@ -36,11 +36,15 @@ export type Step<K extends string = string> = {
   after?: K;
 };
 
+export const SLIDE_SECONDS = 12;
+export const MIN_HOLD = 4;
+
 export type Span = { start: number; duration: number; end: number };
 
 export type Timeline<K extends string = string> = {
   steps: Record<K, Span>;
   end: number;
+  duration: number;
   transition: (key: K, base?: Transition) => Transition;
 };
 
@@ -69,6 +73,7 @@ export function timeline<K extends string>(steps: Record<K, Step<NoInfer<K>>>): 
   return {
     steps: spans,
     end,
+    duration: Math.max(SLIDE_SECONDS, end + MIN_HOLD),
     transition: (key, base = {}) => {
       const { start, duration } = spans[key];
       const isPhysicsSpring =

@@ -112,6 +112,5 @@ export const poster = defineAnimation({
   name: 'Poster',
   group: 'Lab',
   timeline: posterTimeline,
-  hold: 5,
   Component: PosterCard,
 });

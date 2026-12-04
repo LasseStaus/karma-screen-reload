@@ -1,4 +1,8 @@
+import { useJulTheme } from '@/animations/christmas/theme';
+import { GLYPH_WIDTH, fitFontSize } from '@/animations/lab/shared';
+import { springs } from '@/lib/motion';
 import { cn } from '@/lib/utils';
+import { motion } from 'motion/react';
 import type { CSSProperties, ReactNode } from 'react';
 
 export const colors = {
@@ -144,7 +148,19 @@ const WIRE_SAG = 70;
 
 const wireY = (t: number) => 24 + Math.sin(t * Math.PI * 2) ** 2 * WIRE_SAG;
 
-export function Lights({ count = 10, className }: { count?: number; className?: string }) {
+export function Lights({
+  count = 10,
+  className,
+  colors = BULB_COLORS,
+  wire = '#0a0a0a',
+  glow = false,
+}: {
+  count?: number;
+  className?: string;
+  colors?: string[];
+  wire?: string;
+  glow?: boolean;
+}) {
   const points = Array.from({ length: 41 }, (_, i) => {
     const t = i / 40;
     return `${(t * 1080).toFixed(0)},${wireY(t).toFixed(1)}`;
@@ -153,7 +169,7 @@ export function Lights({ count = 10, className }: { count?: number; className?: 
   return (
     <div className={cn('pointer-events-none relative h-[160px] w-[1080px]', className)}>
       <svg viewBox="0 0 1080 160" className="absolute inset-0 h-full w-full" fill="none">
-        <polyline points={points} stroke="#0a0a0a" strokeWidth="4" />
+        <polyline points={points} stroke={wire} strokeWidth="4" />
       </svg>
       {Array.from({ length: count }, (_, i) => {
         const t = (i + 0.5) / count;
@@ -167,13 +183,107 @@ export function Lights({ count = 10, className }: { count?: number; className?: 
             <div
               className="h-[40px] w-[26px] rounded-[50%]"
               style={{
-                background: BULB_COLORS[i % BULB_COLORS.length],
+                background: colors[i % colors.length],
+                boxShadow: glow ? `0 0 28px 6px ${colors[i % colors.length]}88` : undefined,
                 animation: `twinkle ${2.4 + (i % 3) * 0.7}s ease-in-out ${((i * 0.37) % 2).toFixed(2)}s infinite`,
               }}
             />
           </div>
         );
       })}
+    </div>
+  );
+}
+
+const TAG_TILT = [-2, 1.5, -1, 2, -1.5];
+export const TAG_STAGGER = 0.45;
+const TAG_PADDING_Y = 22;
+const TAG_GAP = 20;
+
+export const giftTagsDuration = (count: number) => 0.8 + TAG_STAGGER * Math.max(0, count - 1);
+
+export function giftTagFontSize(
+  texts: string[],
+  box: { width: number; height: number },
+  max = 56,
+  glyph = GLYPH_WIDTH.serif,
+) {
+  return fitFontSize(
+    texts,
+    { width: box.width - 150, height: box.height },
+    {
+      max,
+      min: 24,
+      glyph,
+      lineHeight: 1.2,
+      gap: TAG_GAP + TAG_PADDING_Y * 2,
+    },
+  );
+}
+
+export function GiftTags({
+  texts,
+  start,
+  fontSize,
+  className,
+  align = 'start',
+}: {
+  texts: string[];
+  start: number;
+  fontSize: number;
+  className?: string;
+  align?: 'start' | 'center';
+}) {
+  const t = useJulTheme();
+  return (
+    <div
+      className={cn(
+        'flex flex-col',
+        align === 'center' ? 'items-center' : 'items-start',
+        className,
+      )}
+      style={{ gap: TAG_GAP }}
+    >
+      {texts.map((text, i) => (
+        <motion.div
+          key={i}
+          className="relative max-w-full origin-left"
+          style={{ marginLeft: align === 'start' ? (i % 2) * 36 : 0 }}
+          initial={{ opacity: 0, y: -60, rotate: -16 }}
+          animate={{ opacity: 1, y: 0, rotate: TAG_TILT[i % TAG_TILT.length] }}
+          transition={{
+            ...springs.soft,
+            delay: start + i * TAG_STAGGER,
+            visualDuration: 0.8,
+            bounce: 0.35,
+          }}
+        >
+          <div
+            className={cn(
+              'relative pl-[92px] pr-[40px] leading-[1.2]',
+              t ? 'font-grotesk font-medium' : 'bg-[#fdf9f0] font-serif text-[#1a1a1a]',
+            )}
+            style={{
+              ...(t && { background: t.paper, color: t.paperInk }),
+              fontSize,
+              paddingTop: TAG_PADDING_Y,
+              paddingBottom: TAG_PADDING_Y,
+              clipPath:
+                'polygon(36px 0, 100% 0, 100% 100%, 36px 100%, 0 calc(100% - 30px), 0 30px)',
+            }}
+          >
+            <div
+              className="absolute left-[30px] top-1/2 h-[26px] w-[26px] -translate-y-1/2 rounded-full border-[5px] border-[#c9a36b] bg-[rgba(0,0,0,0.35)]"
+              style={t ? { borderColor: t.primary } : undefined}
+            />
+            <div
+              className="absolute inset-y-[10px] right-[10px] w-[3px] border-r-[3px] border-dotted border-[rgba(163,32,28,0.35)]"
+              style={t ? { borderColor: t.primary } : undefined}
+            />
+            {text}
+          </div>
+        </motion.div>
+      ))}
     </div>
   );
 }

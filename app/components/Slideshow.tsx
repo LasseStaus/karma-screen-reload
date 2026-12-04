@@ -18,21 +18,25 @@ function Slide({ animation, nominee, onDone }: SlideProps) {
   onDoneRef.current = onDone;
 
   useEffect(() => {
-    const id = setTimeout(() => onDoneRef.current?.(), (timeline.end + animation.hold) * 1000);
+    const id = setTimeout(() => onDoneRef.current?.(), timeline.duration * 1000);
     return () => clearTimeout(id);
-  }, [timeline, animation.hold]);
+  }, [timeline]);
 
   return <animation.Component nominee={nominee} timeline={timeline} />;
 }
 
-type SlidePlayerProps = SlideProps & { slideKey: string | number };
+type SlidePlayerProps = SlideProps & {
+  slideKey: string | number;
+  show?: boolean;
+  onExitComplete?: () => void;
+};
 
-export function SlidePlayer({ slideKey, ...props }: SlidePlayerProps) {
+export function SlidePlayer({ slideKey, show = true, onExitComplete, ...props }: SlidePlayerProps) {
   const Scene = props.animation.Scene ?? Fragment;
   return (
     <Scene>
-      <AnimatePresence mode="wait">
-        <Slide key={slideKey} {...props} />
+      <AnimatePresence mode="wait" onExitComplete={onExitComplete}>
+        {show && <Slide key={slideKey} {...props} />}
       </AnimatePresence>
     </Scene>
   );

@@ -232,7 +232,25 @@ export function RevealText({
   return (
     <div className={className} style={style}>
       {texts.map((text, t) => (
-        <p key={t} className={cn(effect === 'flip' && '[perspective:900px]', itemClassName)}>
+        <p
+          key={t}
+          className={cn(
+            effect === 'flip' && '[perspective:900px]',
+            texts.length > 1 && 'relative pl-[1em]',
+            itemClassName,
+          )}
+        >
+          {texts.length > 1 && (
+            <motion.span
+              aria-hidden
+              className="absolute left-0 top-0"
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              transition={{ delay: start + index * perWord, duration: 0.4 }}
+            >
+              –
+            </motion.span>
+          )}
           {text
             .split(/\s+/)
             .filter(Boolean)

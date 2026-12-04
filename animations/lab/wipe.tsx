@@ -88,6 +88,5 @@ export const wipe = defineAnimation({
   name: 'Wipe',
   group: 'Lab',
   timeline: wipeTimeline,
-  hold: 5,
   Component: WipeCard,
 });

@@ -159,7 +159,6 @@ export const mosaicFlip = defineAnimation({
   name: 'Mosaic · flip',
   group: 'Lab · Mosaic',
   timeline: mosaicTimeline,
-  hold: 5,
   Component: createMosaicCard(themes.flip),
 });
 
@@ -168,6 +167,5 @@ export const mosaicYellow = defineAnimation({
   name: 'Mosaic · gul',
   group: 'Lab · Mosaic',
   timeline: mosaicTimeline,
-  hold: 5,
   Component: createMosaicCard(themes.yellow),
 });
