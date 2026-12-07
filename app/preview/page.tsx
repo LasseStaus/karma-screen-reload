@@ -9,6 +9,7 @@ import {
 import { SlidePlayer } from '@/app/components/Slideshow';
 import TvCanvas, { TV_HEIGHT, TV_WIDTH } from '@/app/components/TvCanvas';
 import { useNominees, type DataSource } from '@/lib/nominees';
+import { shuffleRound } from '@/lib/shuffle';
 import { cn } from '@/lib/utils';
 import { motion } from 'motion/react';
 import { useEffect, useMemo, useState } from 'react';
@@ -17,7 +18,7 @@ import { Field, focusRing, Kbd, ResizeHandle, Segmented, Select, Switch } from '
 
 type AfterDone = 'replay' | 'next' | 'hold';
 type Mode = 'single' | 'multi';
-type Playback = 'sequence' | 'together';
+type Playback = 'sequence' | 'random' | 'together';
 type Theme = 'system' | 'light' | 'dark';
 
 const STORAGE_KEY = 'karma-preview-animation';
@@ -40,6 +41,7 @@ export default function Preview() {
   const [exiting, setExiting] = useState(false);
   const [playback, setPlayback] = useState<Playback>('sequence');
   const [done, setDone] = useState<string[]>([]);
+  const [round, setRound] = useState<string[]>([]);
   const [source, setSource] = useState<DataSource>('live');
   const [index, setIndex] = useState(0);
   const [afterDone, setAfterDone] = useState<AfterDone>('next');
@@ -67,7 +69,16 @@ export default function Preview() {
         setActiveId(storedQueue[0]);
       }
       if (localStorage.getItem(MODE_KEY) === 'multi') setMode('multi');
-      if (localStorage.getItem(PLAYBACK_KEY) === 'together') setPlayback('together');
+      const storedPlayback = localStorage.getItem(PLAYBACK_KEY);
+      if (storedPlayback === 'together') setPlayback('together');
+      if (storedPlayback === 'random') {
+        setPlayback('random');
+        const order = shuffleRound(
+          Array.isArray(storedQueue) && storedQueue.length ? storedQueue : [DEFAULT_ANIMATION_ID],
+        );
+        setActiveId(order[0]);
+        setRound(order.slice(1));
+      }
       const storedTheme = localStorage.getItem(THEME_KEY);
       if (storedTheme === 'light' || storedTheme === 'dark') setTheme(storedTheme);
       if (localStorage.getItem(FRAME_KEY) === 'off') setTvFrame(false);
@@ -93,6 +104,7 @@ export default function Preview() {
 
   const multi = mode === 'multi';
   const together = multi && playback === 'together';
+  const random = multi && playback === 'random';
   const currentId = multi ? (queue.includes(activeId) ? activeId : queue[0]) : animationId;
   const { nominees, error } = useNominees(source);
   const animation = getAnimation(currentId);
@@ -109,9 +121,15 @@ export default function Preview() {
     setDone([]);
     setReplay((r) => r + 1);
   };
+  const startRound = (notFirst?: string) => {
+    const order = shuffleRound(queue, notFirst);
+    setRound(order.slice(1));
+    restart(order[0]);
+  };
   const changePlayback = (next: Playback) => {
     setPlayback(next);
-    restart(queue[0]);
+    if (next === 'random') startRound();
+    else restart(queue[0]);
   };
 
   useEffect(() => {
@@ -122,6 +140,11 @@ export default function Preview() {
     setReplay((r) => r + 1);
   }, [together, done, queue, afterDone]);
   const stepQueue = (delta: number) => {
+    if (random && delta > 0) {
+      if (!round.length) return startRound(currentId);
+      setRound(round.slice(1));
+      return restart(round[0]);
+    }
     const i = queue.indexOf(currentId);
     restart(queue[(i + delta + queue.length) % queue.length]);
   };
@@ -134,6 +157,7 @@ export default function Preview() {
   };
   const changeQueue = (next: string[]) => {
     setQueue(next);
+    setRound(round.filter((id) => next.includes(id)));
     if (!next.includes(currentId)) restart(next[0]);
   };
 
@@ -227,6 +251,7 @@ export default function Preview() {
                 onChange={changePlayback}
                 options={[
                   { value: 'sequence', label: 'Én ad gangen' },
+                  { value: 'random', label: 'Tilfældig' },
                   { value: 'together', label: 'Alle samtidig' },
                 ]}
               />
@@ -362,7 +387,11 @@ export default function Preview() {
 
           <p className="text-[12px] text-ui-subtle">
             Lærred: {TV_WIDTH}×{TV_HEIGHT}. Prod kan vise en anden animation med{' '}
-            <code className="break-all">?animation={multi ? queue.join(',') : animationId}</code>.
+            <code className="break-all">
+              ?animation={multi ? queue.join(',') : animationId}
+              {random && '&shuffle'}
+            </code>
+            .
           </p>
 
           {nominee && (

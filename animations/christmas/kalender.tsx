@@ -1,5 +1,5 @@
 import { colors, snowScene } from '@/animations/christmas/shared';
-import { FONT, SCRIPT_SCALE, tagStyle, useJulTheme } from '@/animations/christmas/theme';
+import { FONT, scriptScale, tagStyle, useJulTheme } from '@/animations/christmas/theme';
 import { fitFontSize, revealDuration, RevealText } from '@/animations/lab/shared';
 import { Tag } from '@/animations/shared/Tag';
 import { defineAnimation, type SlideProps } from '@/animations/types';
@@ -128,7 +128,7 @@ function KalenderCard({ nominee, timeline: tl }: SlideProps<Keys>) {
         </Tag>
         <motion.h1
           className={cn('mt-[20px] leading-[1.1]', t ? FONT.name : 'font-grotesk font-bold')}
-          style={{ fontSize: t ? 64 * SCRIPT_SCALE : 64 }}
+          style={{ fontSize: t ? 64 * scriptScale(t) : 64 }}
           initial={{ opacity: 0, x: -30 }}
           animate={{ opacity: 1, x: 0 }}
           transition={tl.transition('name')}

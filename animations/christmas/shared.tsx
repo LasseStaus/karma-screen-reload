@@ -25,6 +25,7 @@ type SnowLayer = {
   sway: number;
   swayDuration: number;
   salt: number;
+  asterisk: [number, number];
 };
 
 const LAYERS: Record<'back' | 'front', SnowLayer[]> = {
@@ -38,6 +39,7 @@ const LAYERS: Record<'back' | 'front', SnowLayer[]> = {
       sway: 14,
       swayDuration: 7,
       salt: 1,
+      asterisk: [10, 18],
     },
     {
       tile: 560,
@@ -48,6 +50,7 @@ const LAYERS: Record<'back' | 'front', SnowLayer[]> = {
       sway: 22,
       swayDuration: 9,
       salt: 2,
+      asterisk: [20, 32],
     },
   ],
   front: [
@@ -60,6 +63,7 @@ const LAYERS: Record<'back' | 'front', SnowLayer[]> = {
       sway: 30,
       swayDuration: 6,
       salt: 3,
+      asterisk: [46, 70],
     },
   ],
 };
@@ -72,7 +76,37 @@ const flakeGradients = ({ tile, flakes, size, opacity, salt }: SnowLayer) =>
     return `radial-gradient(circle at ${x}px ${y}px, rgba(255,255,255,${opacity}) 0 ${r.toFixed(1)}px, transparent ${(r + 1.5).toFixed(1)}px)`;
   }).join(',');
 
-export function Snow({ layer = 'back' }: { layer?: keyof typeof LAYERS }) {
+const asteriskTile = ({ tile, flakes, asterisk, opacity, salt }: SnowLayer, colors: string[]) => {
+  const shapes = Array.from({ length: flakes }, (_, i) => {
+    const x = pseudoRandom(i, salt) * tile;
+    const y = pseudoRandom(i, salt + 10) * tile;
+    const size = asterisk[0] + pseudoRandom(i, salt + 20) * (asterisk[1] - asterisk[0]);
+    const rotate = Math.round(pseudoRandom(i, salt + 30) * 60);
+    const shape = `<g stroke="${colors[i % colors.length]}" transform="rotate(${rotate}) scale(${(size / 24).toFixed(3)})"><path d="M0-9.5V9.5M-8.2-4.75L8.2 4.75M-8.2 4.75L8.2-4.75"/></g>`;
+    return [-tile, 0, tile].flatMap((dx) =>
+      [-tile, 0, tile]
+        .filter((dy) => {
+          const cx = x + dx;
+          const cy = y + dy;
+          return cx > -size && cx < tile + size && cy > -size && cy < tile + size;
+        })
+        .map(
+          (dy) =>
+            `<g transform="translate(${(x + dx).toFixed(1)} ${(y + dy).toFixed(1)})">${shape}</g>`,
+        ),
+    );
+  }).flat();
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${tile}" height="${tile}" fill="none" stroke-width="4" stroke-linecap="round" opacity="${opacity}">${shapes.join('')}</svg>`;
+  return `url("data:image/svg+xml,${encodeURIComponent(svg)}")`;
+};
+
+export function Snow({
+  layer = 'back',
+  asterisks,
+}: {
+  layer?: keyof typeof LAYERS;
+  asterisks?: string[];
+}) {
   return (
     <div className="pointer-events-none absolute inset-0 overflow-hidden">
       {LAYERS[layer].map((l) => (
@@ -92,7 +126,7 @@ export function Snow({ layer = 'back' }: { layer?: keyof typeof LAYERS }) {
               {
                 '--snow-tile': `${l.tile}px`,
                 height: `calc(100% + ${l.tile}px)`,
-                backgroundImage: flakeGradients(l),
+                backgroundImage: asterisks ? asteriskTile(l, asterisks) : flakeGradients(l),
                 backgroundSize: `${l.tile}px ${l.tile}px`,
                 animation: `snow-fall ${l.fall}s linear infinite`,
               } as CSSProperties

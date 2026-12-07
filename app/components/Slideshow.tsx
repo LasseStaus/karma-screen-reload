@@ -2,6 +2,7 @@
 
 import type { KarmaAnimation } from '@/animations/types';
 import { usePreloadedImages } from '@/lib/preload';
+import { shuffleRound } from '@/lib/shuffle';
 import type { KarmaNominee } from '@/types';
 import { AnimatePresence } from 'motion/react';
 import { Fragment, useEffect, useMemo, useRef, useState } from 'react';
@@ -45,22 +46,24 @@ export function SlidePlayer({ slideKey, show = true, onExitComplete, ...props }:
 type SlideshowProps = {
   animations: KarmaAnimation[];
   nominees: KarmaNominee[];
+  shuffle?: boolean;
 };
 
-export default function Slideshow({ animations, nominees }: SlideshowProps) {
+export default function Slideshow({ animations, nominees, shuffle = false }: SlideshowProps) {
   const [step, setStep] = useState(0);
+  const [round, setRound] = useState(() => (shuffle ? shuffleRound(animations) : animations));
   const ready = usePreloadedImages(nominees.map((n) => n.avatar_url));
   const nominee = nominees[step % nominees.length];
-  const animation = animations[step % animations.length];
+  const position = step % round.length;
+  const animation = round[position];
+
+  const next = () => {
+    if (shuffle && position === round.length - 1)
+      setRound(shuffleRound(animations, round[position]));
+    setStep((s) => s + 1);
+  };
 
   if (!ready) return null;
 
-  return (
-    <SlidePlayer
-      slideKey={step}
-      animation={animation}
-      nominee={nominee}
-      onDone={() => setStep((s) => s + 1)}
-    />
-  );
+  return <SlidePlayer slideKey={step} animation={animation} nominee={nominee} onDone={next} />;
 }

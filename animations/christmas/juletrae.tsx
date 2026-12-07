@@ -2,8 +2,9 @@ import { colors, snowScene } from '@/animations/christmas/shared';
 import { Squirrel } from '@/animations/christmas/Squirrel';
 import {
   bodyGlyph,
+  bodyMax,
   FONT,
-  SCRIPT_SCALE,
+  scriptScale,
   tagStyle,
   useJulTheme,
   votesBox,
@@ -147,7 +148,7 @@ function Star({ className }: { className?: string }) {
 function JuletraeCard({ nominee, timeline: tl }: SlideProps<Keys>) {
   const t = useJulTheme();
   const fontSize = fitFontSize(nominee.votes, votesBox(VOTES_BOX, t), {
-    max: 72,
+    max: bodyMax(72, t),
     min: 28,
     glyph: bodyGlyph(t),
     gap: 20,
@@ -417,7 +418,7 @@ function JuletraeCard({ nominee, timeline: tl }: SlideProps<Keys>) {
         </Tag>
         <motion.h1
           className={cn('mt-[18px] leading-[1.05]', t ? FONT.name : 'font-serif font-semibold')}
-          style={{ fontSize: t ? 68 * SCRIPT_SCALE : 68 }}
+          style={{ fontSize: t ? 68 * scriptScale(t) : 68 }}
           initial={{ opacity: 0, x: -30 }}
           animate={{ opacity: 1, x: 0 }}
           transition={tl.transition('name')}

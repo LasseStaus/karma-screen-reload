@@ -1,5 +1,5 @@
 import { colors, snowScene, Swing } from '@/animations/christmas/shared';
-import { bodyGlyph, FONT, SCRIPT_SCALE, useJulTheme } from '@/animations/christmas/theme';
+import { bodyGlyph, FONT, scriptScale, useJulTheme } from '@/animations/christmas/theme';
 import { JulAvatar } from '@/animations/christmas/themed';
 import {
   fitFontSize,
@@ -117,7 +117,7 @@ function GavemaerkeCard({ nominee, timeline: tl }: SlideProps<Keys>) {
             <span className={cn('text-[48px]', t ? `${FONT.body} opacity-50` : 'text-black/50')}>
               Til{' '}
             </span>
-            <span className={cn(t && FONT.name)} style={{ fontSize: t ? 76 * SCRIPT_SCALE : 76 }}>
+            <span className={cn(t && FONT.name)} style={{ fontSize: t ? 76 * scriptScale(t) : 76 }}>
               {nominee.full_name}
             </span>
           </motion.p>

@@ -6,7 +6,7 @@ import {
   snowScene,
   Swing,
 } from '@/animations/christmas/shared';
-import { FONT, SCRIPT_SCALE, tagStyle, useJulTheme } from '@/animations/christmas/theme';
+import { FONT, scriptScale, tagStyle, useJulTheme } from '@/animations/christmas/theme';
 import { GLYPH_WIDTH, liftOut, Polaroid } from '@/animations/lab/shared';
 import { Tag } from '@/animations/shared/Tag';
 import { defineAnimation, type SlideProps } from '@/animations/types';
@@ -18,6 +18,23 @@ import { motion } from 'motion/react';
 const TEXT_EXIT = 0.5;
 const CARD = 700;
 const TEXT_BOX = { width: 936, height: 560 };
+const CAPTION_SIZE = Math.round(CARD * 0.085);
+const CAPTION_WIDTH = CARD - 2 * Math.round(CARD * 0.035);
+const CAPTION_LEADING = 1.05;
+
+const lineCount = (text: string, fontSize: number, glyph: number) => {
+  const perLine = Math.max(1, Math.floor(CAPTION_WIDTH / (fontSize * glyph)));
+  let lines = 1;
+  let used = 0;
+  for (const word of text.split(/\s+/)) {
+    const next = used ? used + 1 + word.length : word.length;
+    if (next > perLine && used) {
+      lines += 1;
+      used = word.length;
+    } else used = next;
+  }
+  return lines;
+};
 
 const julekortTimeline = (nominee: KarmaNominee) =>
   timeline({
@@ -30,18 +47,24 @@ type Keys = keyof ReturnType<typeof julekortTimeline>['steps'];
 
 function JulekortCard({ nominee, timeline: tl }: SlideProps<Keys>) {
   const t = useJulTheme();
+  const nameSize = t ? CAPTION_SIZE * scriptScale(t) : CAPTION_SIZE;
+  const nameLines = lineCount(
+    nominee.full_name,
+    nameSize,
+    t ? GLYPH_WIDTH.hand : GLYPH_WIDTH.serif,
+  );
   const textSize = giftTagFontSize(
     nominee.votes,
-    TEXT_BOX,
+    { ...TEXT_BOX, height: TEXT_BOX.height - (nameLines - 1) * nameSize * CAPTION_LEADING },
     64,
     t ? GLYPH_WIDTH.grotesk : GLYPH_WIDTH.serif,
   );
 
   return (
-    <div className={cn('relative h-full', !t && 'text-reload-secondary')}>
+    <div className={cn('relative flex h-full flex-col', !t && 'text-reload-secondary')}>
       <motion.div
-        className="absolute left-1/2 top-0"
-        style={{ marginLeft: -CARD / 2, width: CARD }}
+        className="relative mx-auto shrink-0"
+        style={{ width: CARD }}
         initial={{ y: -1300 }}
         animate={{ y: 0 }}
         exit={liftOut({ delay: TEXT_EXIT * 0.6, distance: 1400 })}
@@ -60,7 +83,12 @@ function JulekortCard({ nominee, timeline: tl }: SlideProps<Keys>) {
               width={CARD}
               caption={
                 t ? (
-                  <span style={{ fontSize: `${SCRIPT_SCALE}em` }}>{nominee.full_name}</span>
+                  <span
+                    className="block"
+                    style={{ fontSize: `${scriptScale(t)}em`, lineHeight: CAPTION_LEADING }}
+                  >
+                    {nominee.full_name}
+                  </span>
                 ) : (
                   nominee.full_name
                 )
@@ -73,7 +101,7 @@ function JulekortCard({ nominee, timeline: tl }: SlideProps<Keys>) {
       </motion.div>
 
       <motion.div
-        className="absolute inset-x-[72px] bottom-[72px] top-[1100px] flex flex-col items-center"
+        className="mx-[72px] mb-[72px] mt-[60px] flex flex-1 flex-col items-center"
         exit={{ opacity: 0, y: -24, transition: { duration: TEXT_EXIT, ease: easings.inOut } }}
       >
         <Tag
