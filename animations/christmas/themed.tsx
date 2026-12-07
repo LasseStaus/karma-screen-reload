@@ -118,6 +118,31 @@ export function JulAvatar({ src, alt, theme }: { src: string; alt: string; theme
     />
   );
 
+  if (theme.avatar === 'babysun')
+    return (
+      <div className="relative h-full w-full">
+        <div
+          className="absolute -inset-[22%]"
+          style={{ animation: 'jul-spin 48s linear infinite' }}
+        >
+          <SunRays colors={theme.sun.rays} />
+        </div>
+        <div
+          className="absolute -inset-[6%] rounded-full"
+          style={{
+            background: `radial-gradient(closest-side, ${theme.sun.core} 0 80%, transparent 100%)`,
+            animation: 'jul-pulse 3.4s ease-in-out infinite',
+          }}
+        />
+        <div
+          role="img"
+          aria-label={alt}
+          className="absolute inset-0 rounded-full bg-cover bg-center"
+          style={{ backgroundImage: `url(${src})` }}
+        />
+      </div>
+    );
+
   if (theme.avatar === 'fade')
     return (
       <div className="relative h-full w-full">
@@ -143,16 +168,17 @@ export function JulAvatar({ src, alt, theme }: { src: string; alt: string; theme
 }
 
 export function julScene(theme: JulTheme, { lights = false } = {}) {
+  const snowColors = theme.snow === 'asterisks' ? theme.stars : undefined;
   return function JulScene({ children }: { children: ReactNode }) {
     return (
       <div
         className="relative h-full w-full overflow-hidden"
         style={{ background: theme.background, color: theme.ink }}
       >
-        <Asterisks colors={theme.stars} />
-        {theme.snow && <Snow layer="back" />}
+        {theme.snow !== 'asterisks' && <Asterisks colors={theme.stars} />}
+        {theme.snow && <Snow layer="back" asterisks={snowColors} />}
         <div className="relative h-full w-full">{children}</div>
-        {theme.snow && <Snow layer="front" />}
+        {theme.snow && <Snow layer="front" asterisks={snowColors} />}
         {lights && (
           <Lights className="absolute left-0 top-0" colors={theme.bulbs} wire={theme.wire} glow />
         )}
@@ -177,6 +203,7 @@ export function themed(
   return {
     ...animation,
     id: `${animation.id}-${theme.id}`,
+    name: `${animation.name} · ${theme.label}`,
     group: theme.group,
     Component: ThemedCard,
     Scene: julScene(theme, options),

@@ -1,8 +1,9 @@
 import { colors, snowScene } from '@/animations/christmas/shared';
 import {
   bodyGlyph,
+  bodyMax,
   FONT,
-  SCRIPT_SCALE,
+  scriptScale,
   tagStyle,
   useJulTheme,
   votesBox,
@@ -110,7 +111,7 @@ const at = (x: number, y: number, rotate = 0, scale = 1) =>
 function PakkeCard({ nominee, timeline: tl }: SlideProps<Keys>) {
   const t = useJulTheme();
   const fontSize = fitFontSize(nominee.votes, votesBox(VOTES_BOX, t), {
-    max: 84,
+    max: bodyMax(84, t),
     min: 30,
     glyph: bodyGlyph(t),
     gap: 22,
@@ -315,7 +316,7 @@ function PakkeCard({ nominee, timeline: tl }: SlideProps<Keys>) {
         </Tag>
         <motion.h1
           className={cn('mt-[24px] leading-[1.05]', t ? FONT.name : 'font-serif font-semibold')}
-          style={{ fontSize: t ? 68 * SCRIPT_SCALE : 68 }}
+          style={{ fontSize: t ? 68 * scriptScale(t) : 68 }}
           initial={{ opacity: 0, x: -30 }}
           animate={{ opacity: 1, x: 0 }}
           transition={tl.transition('name')}

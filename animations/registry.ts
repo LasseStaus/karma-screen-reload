@@ -13,6 +13,13 @@ export const animations: KarmaAnimation[] = [
 
 export const DEFAULT_ANIMATION_ID = largeCardHalf.id;
 
+export const ROOT_ROTATION = [
+  'jul-juletrae-sort',
+  'jul-julemand-nat-valgt',
+  'jul-pakke-gul-valgt',
+  'jul-julekort-soerne-valgt',
+];
+
 export function getAnimation(id: string | null | undefined): KarmaAnimation {
   return (
     animations.find((animation) => animation.id === id) ??

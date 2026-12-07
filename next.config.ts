@@ -9,6 +9,7 @@ const nextConfig: NextConfig = {
   assetPrefix: basePath,
 
   images: {
+    unoptimized: true,
     remotePatterns: [
       {
         protocol: 'https',

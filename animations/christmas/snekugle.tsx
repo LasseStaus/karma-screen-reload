@@ -2,7 +2,7 @@ import { colors, snowScene } from '@/animations/christmas/shared';
 import {
   bodyGlyph,
   FONT,
-  SCRIPT_SCALE,
+  scriptScale,
   tagStyle,
   useJulTheme,
   votesBox,
@@ -138,7 +138,7 @@ function SnekugleCard({ nominee, timeline: tl }: SlideProps<Keys>) {
         </Tag>
         <motion.h1
           className={cn('mt-[20px] leading-[1.05]', t ? FONT.name : 'font-serif font-semibold')}
-          style={{ fontSize: t ? 72 * SCRIPT_SCALE : 72 }}
+          style={{ fontSize: t ? 72 * scriptScale(t) : 72 }}
           initial={{ opacity: 0, x: -30 }}
           animate={{ opacity: 1, x: 0 }}
           transition={tl.transition('name')}

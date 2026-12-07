@@ -6,7 +6,7 @@ import { juletrae } from '@/animations/christmas/juletrae';
 import { kalender } from '@/animations/christmas/kalender';
 import { pakke } from '@/animations/christmas/pakke';
 import { snekugle } from '@/animations/christmas/snekugle';
-import { JUL_THEMES } from '@/animations/christmas/theme';
+import { JUL_PICKS, JUL_THEMES } from '@/animations/christmas/theme';
 import { themed } from '@/animations/christmas/themed';
 
 const classic = [julekort, gavemaerke, kalender, julemand, juletrae, julesaek, snekugle, pakke];
@@ -18,4 +18,9 @@ export const christmasAnimations = [
   ...JUL_THEMES.flatMap((theme) =>
     classic.map((animation) => themed(animation, theme, { lights: WITH_LIGHTS.has(animation.id) })),
   ),
+  themed(juletrae, JUL_PICKS.sort),
+  themed(pakke, JUL_PICKS.gul),
+  themed(julekort, JUL_PICKS.nat, { lights: true }),
+  themed(julekort, JUL_PICKS.soerne, { lights: true }),
+  themed(julemand, JUL_PICKS.nat),
 ];

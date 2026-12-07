@@ -1,6 +1,6 @@
 'use client';
 
-import { DEFAULT_ANIMATION_ID, getAnimation } from '@/animations/registry';
+import { getAnimation, ROOT_ROTATION } from '@/animations/registry';
 import FpsMeter from '@/app/components/FpsMeter';
 import Slideshow from '@/app/components/Slideshow';
 import TvCanvas from '@/app/components/TvCanvas';
@@ -11,13 +11,17 @@ import { useEffect, useState } from 'react';
 export default function Page() {
   const [source, setSource] = useState<DataSource | null>(null);
   const { nominees } = useNominees(source);
-  const [animationIds, setAnimationIds] = useState([DEFAULT_ANIMATION_ID]);
+  const [animationIds, setAnimationIds] = useState(ROOT_ROTATION);
   const [showFps, setShowFps] = useState(false);
+  const [shuffle, setShuffle] = useState(true);
 
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
     const requested = params.get('animation');
-    if (requested) setAnimationIds(requested.split(',').filter(Boolean));
+    if (requested) {
+      setAnimationIds(requested.split(',').filter(Boolean));
+      setShuffle(params.has('shuffle'));
+    }
     setShowFps(params.has('fps'));
     setSource(params.get('data') === 'test' ? 'test' : 'live');
   }, []);
@@ -34,7 +38,11 @@ export default function Page() {
           </div>
         )}
         {nominees && nominees.length > 0 && (
-          <Slideshow animations={animationIds.map(getAnimation)} nominees={nominees} />
+          <Slideshow
+            animations={animationIds.map(getAnimation)}
+            nominees={nominees}
+            shuffle={shuffle}
+          />
         )}
       </TvCanvas>
     </main>
